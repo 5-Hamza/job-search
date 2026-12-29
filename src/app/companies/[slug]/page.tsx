@@ -16,6 +16,7 @@ type Company = {
   jobs: JobCardData[];
 };
 
+/** Fiche publique d'une entreprise et de ses offres actives. */
 export default function CompanyPage() {
   const params = useParams<{ slug: string }>();
   const { data, isLoading } = useQuery({

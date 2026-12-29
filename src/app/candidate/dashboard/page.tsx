@@ -13,6 +13,7 @@ type Application = {
   job: { title: string; slug: string; company: { name: string } };
 };
 
+/** Dashboard candidat : suivi des candidatures et de leurs statuts. */
 export default function CandidateDashboardPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["applications"],

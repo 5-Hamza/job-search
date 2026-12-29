@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { applicationStatusSchema } from "@/lib/validations";
 
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
 /** Change le statut d'une candidature reçue. */
 export async function PATCH(request: Request, { params }: Params) {
@@ -15,6 +15,7 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
+  const { id } = await params;
   const recruiter = await prisma.recruiterProfile.findUnique({
     where: { userId: session.user.id },
   });
@@ -28,7 +29,7 @@ export async function PATCH(request: Request, { params }: Params) {
   }
 
   const application = await prisma.application.findFirst({
-    where: { id: params.id, job: { companyId: recruiter.companyId } },
+    where: { id, job: { companyId: recruiter.companyId } },
   });
   if (!application) {
     return NextResponse.json({ error: "Candidature introuvable" }, { status: 404 });

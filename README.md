@@ -1,10 +1,10 @@
 # JobSearch — plateforme de recherche d'emploi
 
-Application Next.js 14 (App Router) pour candidats et recruteurs : recherche avancée, favoris, candidature avec CV, alertes email, dashboards et publication d'offres.
+Application Next.js 16.5.2 (App Router) pour candidats et recruteurs : recherche avancée, favoris, candidature avec CV, alertes email, dashboards et publication d'offres.
 
 ## Stack
 
-- Next.js 14, TypeScript strict, Tailwind CSS, shadcn/ui
+- Next.js 16.5.2, TypeScript strict, Tailwind CSS, shadcn/ui
 - Prisma + PostgreSQL
 - NextAuth (Auth.js) avec rôles `CANDIDATE` et `RECRUITER`
 - TanStack Query
@@ -72,7 +72,7 @@ L'application est disponible sur [http://localhost:3000](http://localhost:3000).
 ```bash
 npm run dev          # serveur de développement
 npm run typecheck    # vérification TypeScript
-npm run build        # prisma generate + next build
+npm run build        # prisma generate + migrate/seed + next build
 npm run db:migrate   # migrations Prisma
 npm run db:seed      # données de démonstration
 ```
@@ -134,7 +134,7 @@ Les index Prisma couvrent titre, lieu, type de contrat, salaires, dates de publi
 
 Le score de matching compare les compétences du profil candidat avec le titre, la description et les mots-clés de l'offre.
 
-Si `ADZUNA_APP_ID` et `ADZUNA_APP_KEY` sont présents, des offres Adzuna sont ajoutées à la première page. Sinon, seules les offres locales seedées sont affichées.
+Si `ADZUNA_APP_ID` et `ADZUNA_APP_KEY` sont présents, les offres Adzuna sont enregistrées puis affichées comme les offres locales, y compris leur fiche `/jobs/adzuna-…`. Sinon, seules les offres locales seedées sont affichées.
 
 ## Déploiement Vercel
 
@@ -145,13 +145,9 @@ Si `ADZUNA_APP_ID` et `ADZUNA_APP_KEY` sont présents, des offres Adzuna sont aj
    - `NEXTAUTH_URL` (URL de production, ex. `https://votre-app.vercel.app`)
    - `NEXTAUTH_SECRET` (chaîne longue aléatoire)
    - optionnellement `RESEND_API_KEY`, `EMAIL_FROM`, `UPLOADTHING_TOKEN`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`
-4. Build command : `npm run build` (`prisma generate`, `next build`, puis `prisma migrate deploy` et seed si `DATABASE_URL` est défini).
+4. Build command : `npm run build`. Cette commande exécute, dans l'ordre, `prisma generate`, puis `node scripts/release-db.mjs` (`prisma migrate deploy` et `prisma db seed` si `DATABASE_URL` est défini), puis `next build`.
 5. Output : Next.js détecté automatiquement.
-6. Après le premier déploiement, exécutez le seed une fois depuis une machine qui a accès à la base :
-
-```bash
-DATABASE_URL="..." npx prisma db seed
-```
+6. Le seed est idempotent : s'il existe déjà des utilisateurs, il ne recrée pas les comptes de démonstration.
 
 En production, n'utilisez pas le stockage local des CV : le disque Vercel n'est pas persistant.
 

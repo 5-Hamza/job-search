@@ -5,7 +5,7 @@ import { Role } from "@prisma/client";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: Params) {
   const session = await requireRole(Role.CANDIDATE);
@@ -13,6 +13,7 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
+  const { id } = await params;
   const profile = await prisma.candidateProfile.findUnique({
     where: { userId: session.user.id },
   });
@@ -22,7 +23,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
   const body = (await request.json()) as { isActive?: boolean };
   const alert = await prisma.jobAlert.updateMany({
-    where: { id: params.id, candidateId: profile.id },
+    where: { id, candidateId: profile.id },
     data: { isActive: Boolean(body.isActive) },
   });
 
@@ -35,6 +36,7 @@ export async function DELETE(_request: Request, { params }: Params) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
+  const { id } = await params;
   const profile = await prisma.candidateProfile.findUnique({
     where: { userId: session.user.id },
   });
@@ -43,7 +45,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   }
 
   await prisma.jobAlert.deleteMany({
-    where: { id: params.id, candidateId: profile.id },
+    where: { id, candidateId: profile.id },
   });
 
   return NextResponse.json({ ok: true });

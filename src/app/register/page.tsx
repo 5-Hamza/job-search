@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+/** Inscription candidat ou recruteur. */
 export default function RegisterPage() {
   const router = useRouter();
   const [role, setRole] = useState<"CANDIDATE" | "RECRUITER">("CANDIDATE");

@@ -16,6 +16,7 @@ type Application = {
   candidate: { user: { name: string | null; email: string } };
 };
 
+/** Candidatures reçues : consultation du CV et changement de statut. */
 export default function RecruiterApplicationsPage() {
   const queryClient = useQueryClient();
   const { data } = useQuery({

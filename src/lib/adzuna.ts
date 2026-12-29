@@ -1,4 +1,6 @@
 import { ContractType, JobSource } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { slugify } from "@/lib/utils";
 
 export type ExternalJob = {
   externalId: string;
@@ -83,6 +85,58 @@ export async function fetchAdzunaJobs(params: {
   } catch (error) {
     console.error("[adzuna] Échec de récupération", error);
     return [];
+  }
+}
+
+/** Enregistre les offres Adzuna pour que /jobs/adzuna-… puisse les afficher. */
+export async function persistAdzunaJobs(jobs: ExternalJob[]) {
+  for (const job of jobs) {
+    const slug = `adzuna-${job.externalId}`;
+    const companySlug =
+      slugify(`adzuna-${job.companyName}`) || `adzuna-${job.externalId}`;
+    const company = await prisma.company.upsert({
+      where: { slug: companySlug },
+      update: { name: job.companyName, location: job.location },
+      create: {
+        name: job.companyName,
+        slug: companySlug,
+        location: job.location,
+        description: "Entreprise référencée via Adzuna.",
+      },
+    });
+
+    await prisma.job.upsert({
+      where: { slug },
+      update: {
+        title: job.title,
+        description: job.description,
+        location: job.location,
+        contractType: job.contractType,
+        salaryMin: job.salaryMin,
+        salaryMax: job.salaryMax,
+        source: JobSource.ADZUNA,
+        externalId: job.externalId,
+        externalUrl: job.externalUrl,
+        publishedAt: job.publishedAt,
+        companyId: company.id,
+        isActive: true,
+      },
+      create: {
+        title: job.title,
+        slug,
+        description: job.description,
+        location: job.location,
+        contractType: job.contractType,
+        salaryMin: job.salaryMin,
+        salaryMax: job.salaryMax,
+        keywords: [],
+        source: JobSource.ADZUNA,
+        externalId: job.externalId,
+        externalUrl: job.externalUrl,
+        publishedAt: job.publishedAt,
+        companyId: company.id,
+      },
+    });
   }
 }
 

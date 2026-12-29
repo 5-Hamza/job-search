@@ -10,6 +10,7 @@ type Dashboard = {
   stats: { jobs: number; applications: number; pending: number };
 };
 
+/** Dashboard recruteur : statistiques de l'entreprise. */
 export default function RecruiterDashboardPage() {
   const { data } = useQuery({
     queryKey: ["recruiter-dashboard"],

@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     "Plateforme de recherche d'emploi pour candidats et recruteurs.",
 };
 
+/** Layout racine : polices, session et en-tête commun. */
 export default function RootLayout({
   children,
 }: Readonly<{

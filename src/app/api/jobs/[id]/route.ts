@@ -4,20 +4,39 @@ import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeMatchScore } from "@/lib/matching";
+import { fetchAdzunaJobs, isAdzunaEnabled, persistAdzunaJobs } from "@/lib/adzuna";
 
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
-/** Détail d'une offre locale. Session obligatoire. */
+/** Détail d'une offre locale ou Adzuna. Session obligatoire. */
 export async function GET(_request: Request, { params }: Params) {
   const session = await requireSession();
   if (!session) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
-  const job = await prisma.job.findFirst({
-    where: { OR: [{ id: params.id }, { slug: params.id }] },
+  const { id } = await params;
+  let job = await prisma.job.findFirst({
+    where: id.startsWith("adzuna-")
+      ? {
+          OR: [
+            { slug: id },
+            { externalId: id.slice("adzuna-".length), source: "ADZUNA" },
+          ],
+        }
+      : { OR: [{ id }, { slug: id }] },
     include: { company: true },
   });
+
+  // Si la fiche Adzuna n'est pas encore en base, on la récupère puis on la persiste.
+  if (!job && id.startsWith("adzuna-") && isAdzunaEnabled()) {
+    const remote = await fetchAdzunaJobs({});
+    await persistAdzunaJobs(remote);
+    job = await prisma.job.findFirst({
+      where: { OR: [{ slug: id }, { externalId: id.slice("adzuna-".length) }] },
+      include: { company: true },
+    });
+  }
 
   if (!job) {
     return NextResponse.json({ error: "Offre introuvable" }, { status: 404 });

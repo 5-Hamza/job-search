@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CONTRACT_LABELS } from "@/lib/utils";
 
+/** Publication d'une nouvelle offre par le recruteur. */
 export default function NewJobPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);

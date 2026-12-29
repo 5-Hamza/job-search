@@ -21,12 +21,15 @@ type JobDetail = {
   salaryMax?: number | null;
   publishedAt: string;
   remote: boolean;
+  source?: string;
+  externalUrl?: string | null;
   matchScore?: number | null;
   isFavorite?: boolean;
   hasApplied?: boolean;
   company: { name: string; slug: string; location?: string | null };
 };
 
+/** Fiche offre : détail, favori et candidature PDF. */
 export default function JobDetailPage() {
   const params = useParams<{ id: string }>();
   const { data: session } = useSession();
@@ -106,6 +109,16 @@ export default function JobDetailPage() {
         <CardContent className="space-y-4">
           <p className="font-medium">{formatSalary(job.salaryMin, job.salaryMax)}</p>
           <p className="whitespace-pre-wrap leading-7 text-sm">{job.description}</p>
+          {job.source === "ADZUNA" && job.externalUrl && (
+            <a
+              href={job.externalUrl}
+              className="text-sm underline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Voir l&apos;offre originale sur Adzuna
+            </a>
+          )}
         </CardContent>
       </Card>
 
@@ -134,7 +147,7 @@ export default function JobDetailPage() {
                   />
                   <input
                     type="file"
-                    accept=".pdf,.doc,.docx"
+                    accept=".pdf,application/pdf"
                     onChange={(e) => setResume(e.target.files?.[0] ?? null)}
                     className="text-sm"
                   />

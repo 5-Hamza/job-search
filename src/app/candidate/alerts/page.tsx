@@ -17,6 +17,7 @@ type Alert = {
   isActive: boolean;
 };
 
+/** Création et suppression des alertes email du candidat. */
 export default function AlertsPage() {
   const queryClient = useQueryClient();
   const { data } = useQuery({

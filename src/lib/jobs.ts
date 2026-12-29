@@ -1,6 +1,6 @@
 import { ContractType, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { fetchAdzunaJobs, isAdzunaEnabled } from "@/lib/adzuna";
+import { fetchAdzunaJobs, isAdzunaEnabled, persistAdzunaJobs } from "@/lib/adzuna";
 import { computeMatchScore } from "@/lib/matching";
 
 export type JobSearchInput = {
@@ -59,6 +59,17 @@ export function buildJobWhere(input: JobSearchInput): Prisma.JobWhereInput {
 export async function searchJobs(input: JobSearchInput) {
   const page = Math.max(1, input.page ?? 1);
   const pageSize = Math.min(50, Math.max(1, input.pageSize ?? 10));
+
+  // Persiste les offres Adzuna avant la recherche locale pour ouvrir /jobs/adzuna-…
+  if (isAdzunaEnabled()) {
+    const remote = await fetchAdzunaJobs({
+      keyword: input.q,
+      location: input.location,
+      page,
+    });
+    await persistAdzunaJobs(remote);
+  }
+
   const where = buildJobWhere(input);
 
   const [total, jobs] = await Promise.all([
@@ -72,60 +83,16 @@ export async function searchJobs(input: JobSearchInput) {
     }),
   ]);
 
-  const local = jobs.map((job) => ({
+  const items = jobs.map((job) => ({
     ...job,
     matchScore: input.candidateSkills
       ? computeMatchScore(input.candidateSkills, job)
       : null,
   }));
 
-  // Les offres Adzuna ne sont fusionnées que sur la première page, en complément.
-  let external: Array<Record<string, unknown>> = [];
-  if (isAdzunaEnabled() && page === 1) {
-    const remote = await fetchAdzunaJobs({
-      keyword: input.q,
-      location: input.location,
-    });
-    external = remote
-      .filter((job) =>
-        input.contractTypes?.length
-          ? input.contractTypes.includes(job.contractType)
-          : true,
-      )
-      .map((job) => ({
-        id: `adzuna-${job.externalId}`,
-        title: job.title,
-        slug: `adzuna-${job.externalId}`,
-        description: job.description,
-        location: job.location,
-        contractType: job.contractType,
-        salaryMin: job.salaryMin,
-        salaryMax: job.salaryMax,
-        keywords: [],
-        remote: false,
-        isActive: true,
-        source: job.source,
-        externalUrl: job.externalUrl,
-        publishedAt: job.publishedAt,
-        company: {
-          id: `adzuna-${job.companyName}`,
-          name: job.companyName,
-          slug: "",
-          location: job.location,
-        },
-        matchScore: input.candidateSkills
-          ? computeMatchScore(input.candidateSkills, {
-              title: job.title,
-              description: job.description,
-              keywords: [],
-            })
-          : null,
-      }));
-  }
-
   return {
-    items: [...local, ...external],
-    total: total + external.length,
+    items,
+    total,
     page,
     pageSize,
     pageCount: Math.max(1, Math.ceil(total / pageSize)),

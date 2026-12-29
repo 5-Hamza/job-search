@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { saveLocalResume } from "@/lib/storage";
 
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
 /** Candidature en un clic, avec CV existant ou upload. */
 export async function POST(request: Request, { params }: Params) {
@@ -15,6 +15,7 @@ export async function POST(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
+  const { id } = await params;
   const profile = await prisma.candidateProfile.findUnique({
     where: { userId: session.user.id },
   });
@@ -23,7 +24,7 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   const job = await prisma.job.findFirst({
-    where: { OR: [{ id: params.id }, { slug: params.id }], isActive: true },
+    where: { OR: [{ id }, { slug: id }], isActive: true },
   });
   if (!job) {
     return NextResponse.json({ error: "Offre introuvable" }, { status: 404 });

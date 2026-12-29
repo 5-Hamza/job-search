@@ -20,7 +20,7 @@ export type JobCardData = {
 };
 
 export function JobCard({ job }: { job: JobCardData }) {
-  const href = job.source === "ADZUNA" ? `/jobs/${job.id}` : `/jobs/${job.slug}`;
+  const href = `/jobs/${job.slug}`;
 
   return (
     <Card className="transition-shadow hover:shadow-md">

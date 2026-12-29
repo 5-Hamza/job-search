@@ -5,6 +5,7 @@ import { JobCard, JobCardData } from "@/components/job-card";
 
 type Favorite = { id: string; job: JobCardData };
 
+/** Liste des offres mises en favori par le candidat. */
 export default function FavoritesPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["favorites"],

@@ -5,6 +5,7 @@ import { signOut, useSession } from "next-auth/react";
 import { Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+/** Navigation principale selon le rôle connecté. */
 export function Header() {
   const { data } = useSession();
   const role = data?.user?.role;

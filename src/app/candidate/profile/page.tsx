@@ -16,6 +16,7 @@ type Profile = {
   phone?: string | null;
 };
 
+/** Profil candidat : compétences utilisées pour le score de matching. */
 export default function CandidateProfilePage() {
   const queryClient = useQueryClient();
   const { data } = useQuery({

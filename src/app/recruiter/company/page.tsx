@@ -17,6 +17,7 @@ type Company = {
   size?: string | null;
 };
 
+/** Profil entreprise éditable par le recruteur. */
 export default function RecruiterCompanyPage() {
   const queryClient = useQueryClient();
   const { data } = useQuery({

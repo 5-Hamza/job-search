@@ -11,7 +11,7 @@ function hasSessionCookie(request: NextRequest) {
 }
 
 // Pages et API métier exigent une session. Le rôle est contrôlé dans chaque route.
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (

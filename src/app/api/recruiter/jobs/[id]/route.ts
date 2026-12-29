@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { jobCreateSchema } from "@/lib/validations";
 
-type Params = { params: { id: string } };
+type Params = { params: Promise<{ id: string }> };
 
 async function getOwnedJob(jobId: string, userId: string) {
   const recruiter = await prisma.recruiterProfile.findUnique({
@@ -24,7 +24,8 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
-  const job = await getOwnedJob(params.id, session.user.id);
+  const { id } = await params;
+  const job = await getOwnedJob(id, session.user.id);
   if (!job) {
     return NextResponse.json({ error: "Offre introuvable" }, { status: 404 });
   }
@@ -56,7 +57,8 @@ export async function DELETE(_request: Request, { params }: Params) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
-  const job = await getOwnedJob(params.id, session.user.id);
+  const { id } = await params;
+  const job = await getOwnedJob(id, session.user.id);
   if (!job) {
     return NextResponse.json({ error: "Offre introuvable" }, { status: 404 });
   }
